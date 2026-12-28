@@ -318,7 +318,96 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
  .tracker-controls{max-width:100%}.tracker-controls label{min-width:0}.tracker-controls input{max-width:100%}
 }
 </style>
-</head><body><header class="hdr"><div><h1>✿ Mi Biblioteca</h1><p id="hdrHello">Un rinconcito para todas tus historias favoritas ♡</p></div><div id="heroStats" class="hero-stats" aria-live="polite"></div></header><main class="wrap">
+<style>
+/* v14.17 · Fusión inteligente */
+/* v14.18 · elección de estados independiente */
+.v18-state-tools{padding:12px 14px;margin:10px 0;background:color-mix(in srgb,var(--violet) 9%,var(--surface));border:1px solid var(--line);border-radius:16px}
+.v18-state-tools h3{margin:0 0 6px;font-size:1rem}
+.v18-state-tools p{font-size:.86rem;margin:5px 0}
+.v18-state-count{font-weight:700;color:var(--dark)}
+.v18-state-global{margin-top:8px}
+.v18-state-row{border:1px solid var(--line);border-radius:14px;padding:10px;background:color-mix(in srgb,var(--violet) 6%,var(--surface))}
+.v18-state-line{font-weight:700;color:var(--violet)!important}
+.v18-state-comparison{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%}
+.v18-state-comparison>div{display:flex;flex-direction:column;min-width:0;gap:3px;border:1px solid var(--line);padding:7px;border-radius:9px;font-size:.8rem;overflow-wrap:anywhere}
+.v18-state-comparison>div:last-child{background:color-mix(in srgb,var(--violet) 13%,var(--surface))}
+.v18-state-comparison small{font-size:.72rem}
+
+.v17-overlay{z-index:9900}
+.v17-modal{width:min(95vw,680px);max-width:680px;max-height:90vh;max-height:90dvh;overflow:auto;background:var(--surface,var(--surf,var(--bg)));color:var(--text,var(--dark));border:1px solid var(--border,var(--line));border-radius:24px}
+.v17-modal h2{margin-top:0}
+.v17-options{max-width:480px}
+.v17-choices{display:grid;gap:5px}
+.v17-choices .btn{width:100%;text-align:left}
+.v17-choices p{margin:0 0 9px;padding:0 8px;font-size:.89rem;color:var(--dark)}
+.v17-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:15px 0}
+.v17-summary>div{min-width:0;display:flex;flex-direction:column;gap:4px;padding:12px 8px;border-radius:15px;text-align:center;background:color-mix(in srgb,var(--violet) 10%,var(--surface));border:1px solid var(--line)}
+.v17-summary b{font-size:1.45rem;color:var(--violet)}
+.v17-summary span{font-size:.75rem;overflow-wrap:anywhere}
+.v17-info{padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--violet) 9%,var(--surface));color:var(--dark);font-size:.88rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.v17-list{display:grid;gap:8px;margin:12px 0}
+.v17-row{border:1px solid var(--line);border-radius:15px;padding:10px 12px;min-width:0;background:var(--surface,var(--surf))}
+.v17-row summary{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;list-style:none;min-width:0}
+.v17-row summary::-webkit-details-marker{display:none}
+.v17-row summary::before{content:'▸';color:var(--violet);flex:none}
+.v17-row[open] summary::before{content:'▾'}
+.v17-row summary>span:first-of-type{flex:1;min-width:0;overflow-wrap:anywhere}
+.v17-row summary small{display:block;margin-top:3px;color:var(--dark);opacity:.8;font-size:.76rem}
+.v17-progress{font-weight:700;color:var(--violet);white-space:nowrap;font-variant-numeric:tabular-nums;font-size:.9rem}
+.v17-row-body{padding-top:9px;overflow-wrap:anywhere}
+.v17-marks{font-size:.85rem;color:var(--dark)}
+.v17-picks{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.v17-picks p{flex-basis:100%;margin:4px 0}
+.v17-picks .btn{padding:8px 12px;font-size:.83rem;min-height:36px}
+.v17-conflicts{display:grid;gap:8px;width:100%;min-width:0}
+.v17-conflict{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;border:1px solid var(--line);border-radius:12px;padding:8px;min-width:0}
+.v17-conflict>strong{grid-column:1/-1;font-size:.85rem}
+.v17-conflict>div{min-width:0;background:color-mix(in srgb,var(--violet) 7%,var(--surface));padding:7px;border-radius:8px}
+.v17-conflict span{font-size:.75rem;font-weight:700}
+.v17-conflict p{font-size:.8rem;white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0;max-height:180px;overflow:auto}
+.v17-footer{position:sticky;bottom:-1px;background:var(--surface,var(--surf,var(--bg)));padding:10px 0 3px;border-top:1px solid var(--line)}
+.v17-footer .btn:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:640px){.v17-modal{padding:16px;width:calc(100vw - 20px)}.v17-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.v17-row{padding:9px}.v17-progress{font-size:.8rem}.v17-footer .btn{flex:1}.v17-picks .btn{max-width:100%;white-space:normal}}
+</style><style>
+/* v14.19 · Mi año, día a día */
+.v19-panel{margin-top:18px;padding:20px;border-radius:24px;min-width:0;max-width:100%;background:var(--surface);border:1px solid var(--line);color:var(--dark)}
+.v19-intro{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.v19-intro h3{margin:0;font-family:Georgia,serif;font-size:clamp(21px,4vw,29px);color:var(--violet)}
+.v19-intro p{margin:5px 0 0}
+.v19-toolbar{display:flex;align-items:flex-start;flex-wrap:wrap;gap:10px 18px;margin:18px 0 10px}
+.v19-group{display:flex;flex-direction:column;gap:6px;min-width:0}
+.v19-group>span{font-size:.78rem;font-weight:700;color:var(--muted)}
+.v19-pills{display:flex;flex-wrap:wrap;gap:5px}
+.v19-pill{appearance:none;border:1px solid var(--line);border-radius:999px;background:var(--surface-2);color:var(--dark);padding:8px 12px;line-height:1.15;min-height:34px;font:600 12px 'Segoe UI',Arial,sans-serif;cursor:pointer;white-space:nowrap}
+.v19-pill[aria-pressed="true"]{background:var(--violet);border-color:var(--violet);color:#fff}
+.v19-pill:focus-visible,.v19-legend-item:focus-visible,.v19-scroll:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
+.v19-explanation{font-size:.84rem;line-height:1.5;margin:10px 0 14px}
+.v19-chart-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
+.v19-chart-actions .btn{font-size:.8rem;padding:8px 12px}
+.v19-scroll{width:100%;min-width:0;max-width:100%;overflow-x:auto;border-radius:18px;border:1px solid var(--line);background:var(--surface-2);overscroll-behavior-x:contain}
+.v19-scroll canvas{display:block;width:100%;max-width:100%;height:auto;cursor:pointer}
+.v19-scroll.v19-zoom canvas{width:1080px;max-width:none}
+.v19-inspect{margin-top:18px;background:var(--surface-2);border:1px solid var(--line);border-radius:18px;padding:14px;min-width:0}
+.v19-inspect h4{font-family:Georgia,serif;font-size:17px;margin:0 0 10px}
+.v19-months{display:flex;gap:5px;overflow-x:auto;white-space:nowrap;scrollbar-width:none;padding:2px 2px 7px}
+.v19-months::-webkit-scrollbar{display:none}
+.v19-months .v19-pill{flex-shrink:0;padding:8px 10px}
+.v19-detail-controls{display:flex;align-items:flex-end;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
+.v19-detail-controls label{display:flex;flex-direction:column;gap:5px;font-size:.8rem;font-weight:600;min-width:0}
+.v19-detail-controls input{max-width:175px;min-height:38px;margin:0}
+.v19-detail-controls .btn{font-size:.8rem;min-height:38px;padding:8px 13px}
+.v19-detail-head{display:flex;justify-content:space-between;align-items:baseline;gap:7px;flex-wrap:wrap;margin:8px 0 10px;overflow-wrap:anywhere}
+.v19-detail-head>span{font-size:.8rem;color:var(--muted)}
+.v19-legend{display:grid;gap:6px;max-height:290px;overflow:auto;padding:2px}
+.v19-legend-item{display:flex;align-items:center;gap:9px;min-width:0;width:100%;border:1px solid var(--line);background:var(--surface);color:var(--dark);border-radius:12px;padding:9px 10px;text-align:left;cursor:pointer}
+.v19-legend-item:hover{border-color:var(--violet)}
+.v19-swatch{width:17px;height:30px;border-radius:5px;flex:none}
+.v19-legend-text{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1;overflow-wrap:anywhere}
+.v19-legend-text strong{font-weight:650;font-size:.88rem}
+.v19-legend-text small{font-size:.76rem;color:var(--muted)}
+.v19-arrow{flex:none;font-size:1.35rem;color:var(--violet)}
+@media(max-width:640px){.v19-panel{padding:12px;border-radius:18px}.v19-intro>.btn{width:100%;font-size:.85rem}.v19-toolbar{gap:11px;margin-top:12px}.v19-group{max-width:100%}.v19-pill{padding:7px 10px;font-size:11px}.v19-chart-actions{align-items:flex-start}.v19-scroll{border-radius:12px}.v19-inspect{padding:10px}.v19-detail-controls input{width:155px}.v19-scroll.v19-zoom canvas{width:800px}}
+</style></head><body><header class="hdr"><div><h1>✿ Mi Biblioteca</h1><p id="hdrHello">Un rinconcito para todas tus historias favoritas ♡</p></div><div id="heroStats" class="hero-stats" aria-live="polite"></div></header><main class="wrap">
 <div class="toolbar" aria-label="Buscar y filtrar historias"><input id="search" type="search" placeholder="⌕ Buscar por nombre..." aria-label="Buscar por nombre"><select id="filter" aria-label="Categoría"><option value="">Todas las categorías</option><option>Novela</option><option>Serie</option><option>Película</option><option>Manhwa</option><option>Libro</option><option>Anime</option><option>Otro</option></select><select id="statusFilter" aria-label="Estado"><option value="">Todos los estados</option><option>Viendo / Leyendo</option><option>Pendiente</option><option>En pausa</option><option>Abandonado</option><option>Terminado</option></select><button class="btn light surprise-main" id="surpriseButton" type="button">🎲 ¿Qué leo hoy?</button><button class="btn add-main" id="add">＋ Agregar historia</button></div>
 <div class="navigation-row"><div class="main-tabs" role="tablist" aria-label="Secciones principales"><button id="tabLibrary" role="tab" aria-selected="true" aria-controls="libraryPanel" class="active"><span class="ti">📚</span><span>Biblioteca</span></button><button id="tabStatistics" role="tab" aria-selected="false" aria-controls="statisticsPanel"><span class="ti">📊</span><span>Estadísticas</span></button><button id="tabChallenge" role="tab" aria-selected="false" aria-controls="challengePanel"><span class="ti">🎯</span><span>Mi reto</span></button></div><button class="btn light settings-toggle" id="settingsToggle" aria-expanded="false" aria-controls="settingsPanel" type="button">⚙️ Ajustes y filtros <span id="settingsChevron">⌄</span></button></div>
 <section id="settingsPanel" class="settings-panel hidden" aria-label="Ajustes y filtros avanzados"><div class="settings-grid"><div class="settings-field"><label for="genreFilter">Género / etiquetas</label><select id="genreFilter"><option value="">Todos los géneros</option></select></div><div class="settings-field"><label for="sort">Ordenar por</label><select id="sort"><option value="recent">Más recientes</option><option value="name">Nombre A–Z</option><option value="progress">Mayor progreso</option><option value="rating">Mejor calificación</option></select></div><div class="settings-field"><label for="monthFilter">📅 Mes / Año</label><input id="monthFilter" type="month" aria-label="Filtrar mes y año de lectura"></div><div class="settings-field"><label for="dayFilter">📖 Consultar día</label><input id="dayFilter" type="date" aria-label="Consultar capítulos leídos en un día"></div><div class="settings-field"><label for="theme">Tema de colores</label><select id="theme"><option value="lavanda">💜 Lavanda</option><option value="rosa">🌷 Rosa</option><option value="salvia">🌿 Salvia</option><option value="crema">🍯 Crema</option><option value="noche">🌙 Noche</option><option value="azul">🩵 Azul cielo</option><option value="sakura">🌸 Sakura</option><option value="oceano">🌊 Océano</option><option value="otono">🍁 Otoño</option><option value="medianoche">🌌 Medianoche</option></select></div></div><div class="settings-actions"><button class="btn light" id="cozyToggle" type="button" aria-pressed="false">🌙 Activar modo acogedor</button><button class="btn light" id="clearMonth" type="button">Limpiar mes</button><button class="btn light" id="export" type="button">↓ Guardar copia</button><button class="btn light" id="import" type="button">↑ Restaurar copia</button><input type="file" accept="application/json" id="importfile" class="hidden"></div></section>
@@ -533,7 +622,7 @@ function booksHTML(){
 function localDay(iso){const d=new Date(iso);return Number.isNaN(d.getTime())?'':`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
 const MOODS=[['feliz','😊','Feliz'],['conmovida','🥹','Conmovida'],['llore','😭','Lloré'],['enamorada','🥰','Enamorada'],['furiosa','😡','Furiosa'],['impactada','🤯','Impactada'],['intrigada','🕵️','Intrigada'],['tranquila','😌','Tranquila'],['nostalgica','🍂','Nostálgica'],['aburrida','😴','Aburrida']];
 function cleanMoods(m){return Array.isArray(m)?[...new Set(m.filter(k=>MOODS.some(x=>x[0]===k)))]:[]}
-function cleanQuotes(q){return Array.isArray(q)?q.filter(x=>x&&typeof x.text==='string'&&x.text.trim()).slice(0,300).map(x=>({id:String(x.id||crypto.randomUUID()),text:x.text.trim().slice(0,1000),page:String(x.page||'').slice(0,20),at:validDate(x.at)})):[]}
+function cleanQuotes(q){return Array.isArray(q)?q.filter(x=>x&&typeof x.text==='string'&&x.text.trim()).map(x=>({id:String(x.id||crypto.randomUUID()),text:x.text.trim().slice(0,1000),page:String(x.page||'').slice(0,20),at:validDate(x.at)})):[]}
 function moodHTML(s){return `<section class="thematic-panel"><h3>🎭 ¿Cómo me hizo sentir?</h3><div class="mood-chips">${MOODS.map(([k,e,l])=>`<button type="button" class="mood-chip ${s.moods.includes(k)?'on':''}" data-mood="${k}" aria-pressed="${s.moods.includes(k)}">${e} ${l}</button>`).join('')}</div></section>`}
 function quotesHTML(s){return `<section class="thematic-panel"><h3>💬 Citas favoritas</h3>${s.quotes.map(q=>`<blockquote class="quote-card"><p>“${esc(q.text)}”</p><footer><span>${q.page?'p. '+esc(q.page):''}${q.page&&q.at?' · ':''}${esc(q.at)}</span><button type="button" data-quote-del="${esc(q.id)}" aria-label="Eliminar cita">×</button></footer></blockquote>`).join('')||'<p class="muted">Aún no guardas citas de esta historia ♡</p>'}<div class="quote-add"><textarea id="quoteText" rows="3" maxlength="1000" placeholder="Escribe una frase que quieras recordar…"></textarea><input id="quotePage" maxlength="20" placeholder="Página o capítulo"><button type="button" class="btn" data-quote-add>＋ Guardar cita</button></div></section>`}
 $('detail').addEventListener('click',e=>{const s=items.find(x=>x.id===active);if(!s)return;const m=e.target.closest('[data-mood]');if(m){const k=m.dataset.mood;s.moods=s.moods.includes(k)?s.moods.filter(x=>x!==k):[...s.moods,k];if(save())detail(s.id);return}const del=e.target.closest('[data-quote-del]');if(del){const qs=s.quotes,qi=qs.findIndex(q=>q.id===del.dataset.quoteDel),qd=qs[qi];s.quotes=qs.filter(q=>q.id!==del.dataset.quoteDel);if(save())detail(s.id);toast('Cita eliminada',{undo:()=>{s.quotes.splice(Math.min(qi,s.quotes.length),0,qd);save();detail(s.id)}});return}if(e.target.closest('[data-quote-add]')){const t=$('quoteText').value.trim();if(!t)return;s.quotes.unshift({id:crypto.randomUUID(),text:t.slice(0,1000),page:$('quotePage').value.trim().slice(0,20),at:dateOnly()});if(save())detail(s.id)}});
@@ -933,7 +1022,301 @@ $('detail').addEventListener('click',async e=>{let b=e.target.closest('[data-v12
 function v12Key(s){return String(s.name).normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().replace(/\s+/g,' ').toLowerCase()+'|'+s.category}
 function v12Plan(incoming,current=items){let ids=new Set(current.map(s=>s.id)),keys=new Set(current.map(v12Key)),fresh=[],duplicates=[];for(let s of incoming){if(ids.has(s.id)||keys.has(v12Key(s)))duplicates.push(s);else{fresh.push(s);ids.add(s.id);keys.add(v12Key(s))}}return {fresh,duplicates}}
 function v12Validate(d){if(!Array.isArray(d?.stories)||d.stories.some(s=>!s||typeof s.name!=='string'||!s.name.trim()||!Number.isInteger(s.total)||s.total<1||s.total>2000||!Array.isArray(s.read)))throw Error('Formato de historias incorrecto');let arr=d.stories.map(normalize);if(new Set(arr.map(s=>s.id)).size!==arr.length)throw Error('Identificadores repetidos en el archivo');return arr}
-$('importfile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text()),incoming=v12Validate(d),plan=v12Plan(incoming);let mode=await new Promise(resolve=>{let o=document.createElement('div');o.className='overlay show';o.innerHTML='<div class="modal" role="dialog" aria-modal="true"><h2>Importar biblioteca</h2><p></p><div class="actions"><button class="btn" data-mode="merge">Fusionar: conservar actuales</button><button class="btn danger" data-mode="replace">Reemplazar todo</button><button class="btn light" data-mode="cancel">Cancelar</button></div></div>';o.querySelector('p').textContent=`Actuales: ${items.length}. Archivo: ${incoming.length}. Nuevas: ${plan.fresh.length}. Coincidencias por ID o título y categoría: ${plan.duplicates.length}. ${plan.duplicates.slice(0,12).map(s=>s.name).join(', ')}. La fusión omite coincidencias y conserva los ajustes actuales.`;o.onclick=ev=>{let m=ev.target.dataset.mode;if(m){o.remove();resolve(m)}};document.body.append(o)});if(mode==='cancel')return;if(!await ask('Se descargará un respaldo previo. ¿Continuar?','Importar'))return;await saveQueue;v11Download();let nextItems=mode==='merge'?[...items,...v12Plan(incoming).fresh]:incoming,nextExtras=mode==='merge'?v11:v11Clean(d.extrasV11);await dbWrite(nextItems,structuredClone(nextExtras));items=nextItems;v11=nextExtras;if(mode==='replace'&&d.challenge&&typeof d.challenge==='object'){challengeSettings={...challengeSettings,...d.challenge};saveChallengeSettings()}v11Status('✓ Guardado confirmado');render();toast('Importación completada')}catch(err){toast('No se pudo importar: '+err.message)}finally{e.target.value=''}};
+/* ===== v14.17 · Fusión inteligente, sin cambiar el esquema de datos ===== */
+const v17Has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+const v17Obj=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};
+const v17Arr=x=>Array.isArray(x)?x:[];
+const v17Empty=x=>x===undefined||x===null||x===''||x===0;
+function v17Equal(a,b){
+ if(a===b)return true;
+ if(!a||!b||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)!==Array.isArray(b))return false;
+ const keys=Object.keys(a);return keys.length===Object.keys(b).length&&keys.every(k=>v17Has(b,k)&&v17Equal(a[k],b[k]));
+}
+function v17Union(a,b,key=x=>x){const m=new Map();for(const x of [...a,...b])if(!m.has(key(x)))m.set(key(x),x);return [...m.values()]}
+const v17Marks=s=>[...new Set(read(s))].sort((a,b)=>a-b);
+function v17Difference(a,b){const set=new Set(v17Marks(b));return v17Marks(a).filter(n=>!set.has(n))}
+const v17Labels={name:'Título',genre:'Género',rating:'Calificación',review:'Reseña / notas',link:'Enlace de lectura',cover:'Portada',startDate:'Fecha de inicio',endDate:'Fecha de fin',completedAt:'Fecha de finalización',finishedAt:'Registro de finalización',alphabetClaim:'Reto alfabético',bookFormat:'Formato',bookSource:'Procedencia',pages:'Páginas totales',tier:'Tier',universe:'Saga / universo',universeOrder:'Orden en la saga',universeRole:'Tipo de relación',broadcastDays:'Días de emisión',status:'Estado',amor:'Amor',tristeza:'Tristeza',enojo:'Enojo',trama:'Trama',final:'Final'};
+/* v14.18 · Estado independiente de las marcas y del total de capítulos. */
+function v18StatusStamp(s){
+ // Solo un cambio explícito coincidente con el estado actual es evidencia de su fecha.
+ // El historial combinado puede contener cambios de ambos dispositivos.
+ const changes=v17Arr(s.history).filter(h=>typeof h?.text==='string'&&h.text.startsWith('Estado cambiado a ')&&Number.isFinite(Date.parse(h.at))).sort((x,y)=>Date.parse(y.at)-Date.parse(x.at));
+ if(changes.length&&changes[0].text==='Estado cambiado a '+s.status)return Date.parse(changes[0].at);
+ if(s.status==='Terminado'&&Number.isFinite(Date.parse(s.finishedAt)))return Date.parse(s.finishedAt);
+ return null;
+}
+function v18StatusDecision(a,b,out,choice='auto',progress='union'){
+ const as=a.status,bs=b.status;
+ if(choice==='local'||choice==='remote')return {status:choice==='local'?as:bs,origin:choice,reason:choice==='local'?'Elegiste el estado actual.':'Elegiste el estado del archivo.'};
+ const limited=['Terminado','En pausa','Abandonado'];
+ if(as===bs){
+  // Si la unión completa una obra que ambas copias seguían leyendo, se puede inferir que terminó.
+  // Nunca sobrescribir un estado explícito especial.
+  if(progress==='union'&&!limited.includes(as)&&!complete(a)&&!complete(b)&&count(out)>=total(out))return {status:'Terminado',origin:'union',reason:'Las dos copias juntas completan todos los capítulos.'};
+  return {status:as,origin:'both',reason:'Coincide en ambos dispositivos.'};
+ }
+ const tA=v18StatusStamp(a),tB=v18StatusStamp(b);
+ const from=(origin,reason)=>({status:origin==='local'?as:bs,origin,reason});
+ if(tA!==null&&tB!==null&&tA!==tB)return from(tA>tB?'local':'remote','Se respeta el cambio de estado explícito más reciente registrado.');
+ // Sin dos fechas comparables, conservar estados especiales antes que deducir «Leyendo» de las marcas.
+ if(as==='Terminado'||bs==='Terminado')return from(as==='Terminado'?'local':'remote','Se conserva el estado Terminado, independientemente del número de capítulos.');
+ if(limited.includes(as)!==limited.includes(bs))return from(limited.includes(as)?'local':'remote','Se conserva el estado explícito de pausa o abandono.');
+ if(limited.includes(as)&&limited.includes(bs))return from('remote','Hay dos estados especiales distintos sin fechas comparables; se propone el del archivo. Puedes cambiarlo.');
+ if(progress==='union'&&count(out)>=total(out)&&!complete(a)&&!complete(b))return {status:'Terminado',origin:'union',reason:'Las marcas combinadas completan todos los capítulos.'};
+ return from(as==='Viendo / Leyendo'?'local':'remote','Una de las copias ya está en curso. Puedes elegir Pendiente si lo prefieres.');
+}
+function v17Merge(a,b,prefer='local',progress='union',stateChoice='auto'){
+ const conflicts=[],out={...a},pm=v17Marks(a),im=v17Marks(b);
+ const conflict=(label,x,y)=>{conflicts.push({label,local:x,remote:y});return prefer==='remote'?y:x};
+ function choose(label,x,y){if(v17Equal(x,y)||v17Empty(y))return x;if(v17Empty(x))return y;return conflict(label,x,y)}
+ function set(k,v){if(v!==undefined)Object.defineProperty(out,k,{value:v,writable:true,enumerable:true,configurable:true})}
+ function mergeMap(x,y,label){
+  x=v17Obj(x);y=v17Obj(y);
+  return Object.fromEntries([...new Set([...Object.keys(x),...Object.keys(y)])].map(k=>[k,choose(label(k),v17Has(x,k)?x[k]:undefined,v17Has(y,k)?y[k]:undefined)]).filter(([,v])=>v!==undefined));
+ }
+ const special=new Set(['id','category','total','seasons','read','status','notes','chapterDates','history','quotes','sessions','revisits','tags','tropes','moods','characters','favorite','nextReading','thematic','challengeSlots','createdAt','endDate','completedAt','finishedAt','alphabetClaim','broadcastDays']);
+ // Los campos incompatibles no se sustituyen silenciosamente; los huecos sí se completan.
+ for(const k of new Set([...Object.keys(a),...Object.keys(b)]))if(!special.has(k))set(k,choose(v17Labels[k]||k,v17Has(a,k)?a[k]:undefined,v17Has(b,k)?b[k]:undefined));
+ for(const k of ['tags','tropes','moods']){
+  if(v17Has(a,k)||v17Has(b,k))set(k,v17Union(v17Arr(a[k]),v17Arr(b[k]),x=>String(x).trim().toLocaleLowerCase()));
+ }
+ for(const k of ['favorite','nextReading'])if(v17Has(a,k)||v17Has(b,k))set(k,k==='favorite'?!!(a[k]||b[k]):!!(a[k]||b[k]));
+ if(v17Has(a,'characters')||v17Has(b,'characters')){
+  const x=String(a.characters||''),y=String(b.characters||'');
+  set('characters',!y||x===y?x:!x?y:v17Union(x.split('\n').filter(t=>t.trim()),y.split('\n').filter(t=>t.trim())).join('\n'));
+ }
+ if(!v17Equal(a.broadcastDays,b.broadcastDays))set('broadcastDays',conflict('Días de emisión',a.broadcastDays,b.broadcastDays));
+ set('thematic',mergeMap(a.thematic,b.thematic,k=>'Calificación · '+(v17Labels[k]||k)));
+ set('challengeSlots',mergeMap(a.challengeSlots,b.challengeSlots,k=>'Casillero del reto '+k));
+ set('notes',mergeMap(a.notes,b.notes,k=>'Nota del capítulo / episodio '+k));
+ set('createdAt',[a.createdAt,b.createdAt].filter(Boolean).sort()[0]);
+ // Registros con ID: una misma sesión/cita nunca se cuenta dos veces al volver a fusionar.
+ // Si dos registros fueron creados independientemente, se conservan ambos.
+ function records(k,label){
+  const result=[],index=new Map();
+  const key=x=>x?.id?'id:'+String(x.id):'data:'+JSON.stringify(x);
+  for(const x of [...v17Arr(a[k]),...v17Arr(b[k])]){
+   if(!x||typeof x!=='object')continue;
+   const id=key(x),i=index.get(id);
+   if(i===undefined){index.set(id,result.length);result.push(x);continue}
+   const old=result[i];if(v17Equal(old,x))continue;
+   if(k==='revisits'){
+    const {progress:oldProgress,end:oldEnd,...oldFields}=old,{progress:newProgress,end:newEnd,...newFields}=x;
+    const merged=mergeMap(oldFields,newFields,f=>label+' · '+(v17Labels[f]||f));
+    merged.progress=Math.max(Number(oldProgress)||0,Number(newProgress)||0);
+    merged.end=choose(label+' · Fecha de fin',oldEnd,newEnd)||'';
+    result[i]=merged;
+   }else result[i]=conflict(label+' · '+(x.date||x.at||x.page||''),old,x);
+  }
+  return result;
+ }
+ for(const [k,label] of [['quotes','Cita'],['sessions','Sesión de lectura'],['revisits','Relectura / revisionado']]){
+  if(v17Has(a,k)||v17Has(b,k))set(k,records(k,label));
+ }
+ set('history',v17Union(v17Arr(a.history),v17Arr(b.history),h=>JSON.stringify([h?.at,h?.text,h?.id||''])).sort((x,y)=>String(y?.at||'').localeCompare(String(x?.at||''))));
+ // La unión conserva exactamente las marcas existentes, incluidos huecos; nunca inventa capítulos.
+ const source=progress==='local'?a:progress==='remote'?b:null;
+ set('total',source?source.total:Math.max(total(a),total(b)));
+ set('read',source?v17Marks(source):v17Union(pm,im).sort((x,y)=>x-y));
+ const dates=mergeMap(a.chapterDates,b.chapterDates,k=>'Fecha del capítulo / episodio '+k);
+ // Las fechas existentes se conservan; las estadísticas solo cuentan capítulos marcados.
+ set('chapterDates',dates);
+ const decision=v18StatusDecision(a,b,out,stateChoice,progress);
+ set('status',decision.status);
+ // Las fechas de una finalización declarada pertenecen al estado elegido, no al total fusionado.
+ // Esto recupera fechas que v14.17 podía perder cuando las dos copias tenían totales distintos.
+ const finished=out.status==='Terminado',finA=a.status==='Terminado',finB=b.status==='Terminado';
+ for(const k of ['endDate','completedAt','finishedAt','alphabetClaim']){
+  let value;
+  if(finished){
+   if(finA&&finB){
+    if(decision.origin==='local'||decision.origin==='remote'){
+     const main=decision.origin==='local'?a:b,other=decision.origin==='local'?b:a;
+     value=v17Empty(main[k])?other[k]:main[k];
+    }else value=choose(v17Labels[k],a[k],b[k]);
+   }else if(finA)value=a[k];
+   else if(finB)value=b[k];
+   else value=choose(v17Labels[k],a[k],b[k]);
+  }else if(decision.origin==='local'||decision.origin==='remote'){
+   const main=decision.origin==='local'?a:b,other=decision.origin==='local'?b:a;
+   // No trasladar al estado no terminado las fechas de una finalización de la otra copia.
+   value=other.status==='Terminado'?main[k]:choose(v17Labels[k],a[k],b[k]);
+  }else value=choose(v17Labels[k],a[k],b[k]);
+  set(k,value??'');
+ }
+ if(finished&&!finishDate(out)&&out.read.length>=total(out)){
+  const latest=v17Marks(out).map(n=>out.chapterDates[n]).filter(validDate).sort().at(-1);
+  if(latest){set('endDate',latest);set('completedAt',latest)}
+ }
+ if(out.startDate&&out.endDate&&out.startDate>out.endDate){
+  const start=[a.startDate,b.startDate].filter(x=>validDate(x)&&x<=out.endDate).sort()[0];
+  // No inventar fechas; señalar y dejar sin fecha de inicio si ninguna es compatible.
+  conflict('Fechas incoherentes (inicio / fin)',a.startDate+' / '+a.endDate,b.startDate+' / '+b.endDate);
+  set('startDate',start||'');
+ }
+ return {story:out,conflicts,decision};
+}
+function v17Plan(incoming,current=items,trash=v11.trash){
+ const byId=new Map(),byKey=new Map(),matched=new Map(),newByKey=new Map(),skipped=[],fresh=[],rows=[];
+ const bucket=(map,k,x)=>{if(!map.has(k))map.set(k,[]);map.get(k).push(x)};
+ current.forEach(s=>{bucket(byId,s.id,s);bucket(byKey,v12Key(s),s)});
+ const trashIds=new Set(v17Arr(trash).map(t=>t?.story?.id)),trashKeys=new Set(v17Arr(trash).filter(t=>t?.story).map(t=>v12Key(t.story)));
+ for(const s of incoming){
+  const exact=byId.get(s.id),candidates=exact||byKey.get(v12Key(s))||[];
+  if(candidates.length>1){skipped.push({s,reason:'Hay varias historias actuales con la misma identidad o título.'});continue}
+  if(candidates.length===1){bucket(matched,candidates[0],s);continue}
+  if(trashIds.has(s.id)||trashKeys.has(v12Key(s))){skipped.push({s,reason:'Está en la papelera actual. No se recuperará automáticamente.'});continue}
+  bucket(newByKey,v12Key(s),s);
+ }
+ for(const list of newByKey.values()){
+  if(list.length===1)fresh.push(list[0]);
+  else list.forEach(s=>skipped.push({s,reason:'El archivo contiene varias historias nuevas con el mismo título y categoría.'}));
+ }
+ for(const [a,list] of matched){
+  if(list.length!==1){list.forEach(s=>skipped.push({s,reason:'Varias historias del archivo coinciden con una sola historia actual.'}));continue}
+  const b=list[0];
+  if(a.category!==b.category||!v17Equal(v17Arr(a.seasons),v17Arr(b.seasons))){
+   skipped.push({s:b,reason:'La categoría o la estructura de temporadas es distinta; revisa esta historia manualmente para no mezclar episodios.'});continue;
+  }
+  // Evita que una importación repetida modifique registros idénticos.
+  if(v17Equal(a,b))continue;
+  const result=v17Merge(a,b);if(v17Equal(a,result.story)&&!result.conflicts.length&&a.status===b.status)continue;
+  rows.push({a,b,prefer:'local',progress:'union',stateChoice:'auto',result});
+ }
+ return {fresh,rows,skipped,matched:matched.size};
+}
+function v17Describe(x,label){
+ if(label==='Portada')return x?'Imagen guardada':'Sin portada';
+ if(x===undefined||x===null||x==='')return 'Sin dato';
+ if(typeof x==='object')return JSON.stringify(x,null,2);
+ return String(x);
+}
+function v17Dialog(body,kind=''){
+ const o=document.createElement('div');o.className='overlay show v17-overlay';
+ o.innerHTML='<section class="modal v17-modal '+kind+'" role="dialog" aria-modal="true" aria-labelledby="v17Title">'+body+'</section>';
+ document.body.append(o);return o;
+}
+function v17Mode(incoming,plan){
+ return new Promise(resolve=>{
+  const o=v17Dialog('<h2 id="v17Title">Importar biblioteca ♡</h2><p><strong>'+items.length+'</strong> historias actuales · <strong>'+incoming.length+'</strong> en el archivo</p><p class="muted">'+plan.fresh.length+' nuevas · '+plan.duplicates.length+' coincidencias por ID o título y categoría.</p><div class="v17-choices"><button class="btn" data-mode="smart">✦ Fusión inteligente</button><p>Combina los capítulos marcados, citas, sesiones y otros datos de historias coincidentes. Revisa los cambios antes de guardar.</p><button class="btn light" data-mode="merge">Fusionar: conservar actuales</button><p>Solo añade historias nuevas; no cambia las coincidencias.</p><button class="btn danger" data-mode="replace">Reemplazar todo</button><p>Restaura la biblioteca completa desde el archivo.</p></div><div class="actions"><button class="btn light" data-mode="cancel">Cancelar</button></div>','v17-options');
+  const end=m=>{o.remove();resolve(m)};
+  o.onclick=e=>{const m=e.target.closest('[data-mode]')?.dataset.mode;if(m)end(m);else if(e.target===o)end('cancel')};
+  o.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();end('cancel')}};
+  o.querySelector('[data-mode="smart"]').focus();
+ });
+}
+function v17Preview(plan,current){
+ return new Promise(resolve=>{
+  const o=v17Dialog('<h2 id="v17Title">✦ Fusión inteligente</h2><p>Tu biblioteca actual se conserva. Revisa cómo quedaría tras combinar el archivo.</p><div class="v17-summary" aria-live="polite"></div><p class="v17-info">Por defecto se unen las marcas, incluso si se desmarcaron antes en un dispositivo. El estado se resuelve por separado: se respetan Terminado, En pausa y Abandonado y, cuando hay dos cambios explícitos fechados, se propone el más reciente. Puedes elegir el estado de cualquiera de las copias sin perder las marcas combinadas. Los demás datos contradictorios conservan la versión actual salvo que elijas la del archivo. Los datos eliminados en una copia también pueden reaparecer al combinar. Los ajustes generales, perfil, colecciones, cartas, papelera, retos y personalizaciones del Wrapped actuales no se reemplazan.</p><p class="muted">Solo se muestran historias con diferencias. Selecciona una para revisar el progreso y los conflictos. Las coincidencias dudosas se omiten.</p><div class="v18-state-tools" hidden></div><div class="v17-list"></div><div class="actions v17-footer"><button class="btn" data-v17-confirm>♡ Aplicar fusión</button><button class="btn light" data-v17-cancel>Cancelar</button></div>','v17-preview');
+  const summary=o.querySelector('.v17-summary'),list=o.querySelector('.v17-list'),confirm=o.querySelector('[data-v17-confirm]');
+  const stateTools=o.querySelector('.v18-state-tools'),stateRows=plan.rows.filter(r=>r.a.status!==r.b.status),stateRefresh=new Map();
+  const stateOptions=[['auto','Recomendado'],['local','Estados actuales'],['remote','Estados del archivo']];
+  if(stateRows.length){
+   stateTools.hidden=false;
+   stateTools.innerHTML='<h3>Estados de lectura</h3><p class="v18-state-count" aria-live="polite"></p><p class="muted">Si el archivo del celular tiene los estados correctos, selecciona «Estados del archivo». Solo cambia el estado de las coincidencias con estados distintos; las marcas siguen combinándose.</p><div class="v17-picks v18-state-global"></div>';
+   const choices=stateTools.querySelector('.v18-state-global');
+   for(const [value,label] of stateOptions){
+    const b=document.createElement('button');b.type='button';b.className='btn light';b.dataset.v18State=value;b.textContent=label;
+    b.onclick=()=>{for(const r of stateRows){r.stateChoice=value;stateRefresh.get(r)?.()}refreshSummary()};choices.append(b)
+   }
+  }
+  function refreshSummary(){
+   const changed=plan.rows.filter(r=>!v17Equal(r.a,r.result.story)).length,more=plan.rows.reduce((n,r)=>n+v17Difference(r.result.story,r.a).length,0);
+   summary.innerHTML='<div><b>'+plan.fresh.length+'</b><span>Nuevas</span></div><div><b>'+changed+'</b><span>Actualizadas</span></div><div><b>'+more+'</b><span>Marcas añadidas</span></div><div><b>'+plan.skipped.length+'</b><span>Omitidas por revisión</span></div>';
+   confirm.disabled=!changed&&!plan.fresh.length;
+   if(stateRows.length){
+    const n=stateRows.filter(r=>r.a.status!==r.result.story.status).length;
+    stateTools.querySelector('.v18-state-count').textContent=stateRows.length+' historias tienen estados distintos · '+n+' estados se actualizarán.';
+    for(const b of stateTools.querySelectorAll('[data-v18-state]')){const on=stateRows.every(r=>r.stateChoice===b.dataset.v18State);b.classList.toggle('light',!on);b.setAttribute('aria-pressed',String(on))}
+   }
+  }
+  for(const r of plan.rows){
+   const d=document.createElement('details');d.className='v17-row';list.append(d);
+   const head=document.createElement('summary');d.append(head);
+   const panel=document.createElement('div');panel.className='v17-row-body';d.append(panel);
+   const refresh=()=>{
+    r.result=v17Merge(r.a,r.b,r.prefer,r.progress,r.stateChoice);
+    const out=r.result.story,ac=count(r.a),bc=count(r.b),oc=count(out),added=v17Difference(out,r.a),removed=v17Difference(r.a,out);
+    head.innerHTML='<span><strong>'+esc(r.a.name)+'</strong><small>'+esc(r.a.category)+' · '+(r.a.id===r.b.id?'Mismo ID':'Mismo título y categoría')+'</small>'+((r.a.status!==r.b.status||r.a.status!==out.status)?'<small class="v18-state-line">'+esc(r.a.status)+' → '+esc(out.status)+(r.a.status===out.status?' · Estado conservado':'')+'</small>':'')+'</span><span class="v17-progress">'+ac+'/'+total(r.a)+' → '+oc+'/'+total(out)+'</span>';
+    panel.innerHTML='<p><b>Actual:</b> '+ac+'/'+total(r.a)+' · <b>Archivo:</b> '+bc+'/'+total(r.b)+' · <b>Resultado:</b> '+oc+'/'+total(out)+' ('+esc(out.status)+')</p><p class="muted">Cambios de progreso: '+(!added.length&&!removed.length?'sin cambios':(added.length?' +'+added.length+' marcas':'')+(removed.length?' −'+removed.length+' marcas':''))+'</p>';
+    if(added.length||removed.length){const p=document.createElement('p');p.className='v17-marks';p.textContent=(added.length?'Se añadirán: '+added.join(', '):'')+(removed.length?' · Se desmarcarán: '+removed.join(', '):'');panel.append(p)}
+    if(!v17Equal(v17Marks(r.a),v17Marks(r.b))||total(r.a)!==total(r.b)){
+     const group=document.createElement('div');group.className='v17-picks';group.innerHTML='<p><b>Progreso</b></p>';
+     for(const [value,label] of [['union','Combinar marcas'],['local','Solo marcas actuales'],['remote','Solo marcas del archivo']]){
+      const b=document.createElement('button');b.type='button';b.className='btn '+(r.progress===value?'':'light');b.setAttribute('aria-pressed',String(r.progress===value));b.textContent=label;b.onclick=()=>{r.progress=value;refresh();refreshSummary()};group.append(b);
+     }
+     panel.append(group);
+    }
+    if(r.a.status!==r.b.status||r.result.decision.origin==='union'||r.stateChoice!=='auto'){
+     const group=document.createElement('div');group.className='v17-picks v18-state-row';
+     group.innerHTML='<p><b>Estado de lectura</b> · independiente de los capítulos</p><div class="v18-state-comparison"><div><small>Actual</small><b>'+esc(r.a.status)+'</b></div><div><small>Archivo</small><b>'+esc(r.b.status)+'</b></div><div><small>Resultado</small><b>'+esc(out.status)+'</b></div></div><p class="muted">'+esc(r.result.decision.reason)+'</p>';
+     for(const [value,label] of [['auto','Recomendado'],['local','Estado actual'],['remote','Estado del archivo']]){
+      const b=document.createElement('button');b.type='button';b.className='btn '+(r.stateChoice===value?'':'light');b.setAttribute('aria-pressed',String(r.stateChoice===value));b.textContent=label;
+      b.onclick=()=>{r.stateChoice=value;refresh();refreshSummary()};group.append(b);
+     }
+     if(out.status!=='Terminado'&&count(out)>=total(out)){const note=document.createElement('p');note.className='muted';note.textContent='Todos los capítulos están marcados. Se respeta el estado elegido; las métricas basadas en capítulos completos siguen funcionando como antes.';group.append(note)}
+     panel.append(group);
+    }
+    const info=['quotes','sessions','revisits','tags','tropes','moods','history'].map((k,i)=>[k,['Citas','Sesiones','Relecturas','Etiquetas','Tropes','Estados de ánimo','Historial'][i]]).filter(([k])=>!v17Equal(r.a[k],out[k])).map(([k,label])=>label+': '+v17Arr(r.a[k]).length+' → '+v17Arr(out[k]).length);
+    if(!v17Equal(r.a.notes,out.notes))info.push('Notas de capítulos combinadas');
+    if(!v17Equal(r.a.chapterDates,out.chapterDates))info.push('Fechas de capítulos actualizadas');
+    if(!v17Equal(r.a.characters,out.characters))info.push('Personajes combinados');
+    if(!r.a.favorite&&out.favorite)info.push('Añadida a favoritos');
+    if(!r.a.nextReading&&out.nextReading)info.push('Añadida a próximas lecturas');
+    const scalar=['name','genre','rating','review','link','cover','startDate','endDate','bookFormat','bookSource','pages','tier','universe','universeOrder','universeRole'];
+    for(const k of scalar)if(!v17Equal(r.a[k],out[k]))info.push(v17Labels[k]+': '+(k==='cover'?'actualizada':v17Describe(out[k],v17Labels[k])));
+    if(info.length){const p=document.createElement('p');p.className='v17-info';p.textContent=info.join(' · ');panel.append(p)}
+    if(r.result.conflicts.length){
+     const group=document.createElement('div');group.className='v17-picks';group.innerHTML='<p><b>'+r.result.conflicts.length+' diferencias para revisar</b> · elige qué copia priorizar solo en los datos contradictorios de esta historia.</p>';
+     for(const [value,label] of [['local','Priorizar actual'],['remote','Priorizar archivo']]){
+      const b=document.createElement('button');b.type='button';b.className='btn '+(r.prefer===value?'':'light');b.textContent=label;b.setAttribute('aria-pressed',String(r.prefer===value));b.onclick=()=>{r.prefer=value;refresh();refreshSummary()};group.append(b)
+     }
+     const compare=document.createElement('div');compare.className='v17-conflicts';
+     for(const c of r.result.conflicts){
+      const el=document.createElement('div');el.className='v17-conflict';el.innerHTML='<strong>'+esc(c.label)+'</strong><div><span>Actual</span><p>'+esc(v17Describe(c.local,c.label))+'</p></div><div><span>Archivo</span><p>'+esc(v17Describe(c.remote,c.label))+'</p></div>';compare.append(el)
+     }
+     group.append(compare);panel.append(group);
+    }
+   };
+   stateRefresh.set(r,refresh);refresh();
+  }
+  if(plan.fresh.length){const d=document.createElement('details');d.className='v17-row';d.innerHTML='<summary><strong>'+plan.fresh.length+' historias nuevas</strong></summary><ul>'+plan.fresh.map(s=>'<li>'+esc(s.name)+' · '+esc(s.category)+'</li>').join('')+'</ul>';list.prepend(d)}
+  if(plan.skipped.length){const d=document.createElement('details');d.className='v17-row';d.open=true;d.innerHTML='<summary><strong>'+plan.skipped.length+' historias omitidas por seguridad</strong></summary><ul>'+plan.skipped.map(({s,reason})=>'<li><b>'+esc(s.name)+'</b> · '+esc(reason)+'</li>').join('')+'</ul>';list.append(d)}
+  if(!list.children.length)list.textContent='No hay diferencias nuevas para fusionar ♡';
+  refreshSummary();
+  const end=x=>{o.remove();resolve(x)};
+  confirm.onclick=()=>{const changes=new Map(plan.rows.filter(r=>!v17Equal(r.a,r.result.story)).map(r=>[r.a.id,r.result.story]));end({items:[...current.map(s=>changes.get(s.id)||s),...plan.fresh],updated:changes.size,added:plan.fresh.length,skipped:plan.skipped.length})};
+  o.querySelector('[data-v17-cancel]').onclick=()=>end(null);
+  o.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();end(null)}};
+  o.onclick=e=>{if(e.target===o)end(null)};
+  o.querySelector('[data-v17-cancel]').focus();
+ });
+}
+let v17Importing=false;
+$('importfile').onchange=async e=>{
+ const f=e.target.files[0];if(!f||v17Importing)return;v17Importing=true;let busy;
+ try{
+  const d=JSON.parse(await f.text()),incoming=v12Validate(d);
+  await saveQueue;if(!database)throw Error('IndexedDB no está disponible');
+  const mode=await v17Mode(incoming,v12Plan(incoming));if(mode==='cancel')return;
+  let preview=null,seq=v11Seq,revision=v12Revision,current=items;
+  if(mode==='smart'){
+   preview=await v17Preview(v17Plan(incoming,current),current);
+   if(!preview)return;
+  }
+  if(!await ask('Se descargará un respaldo previo de tu biblioteca actual. Conserva también el archivo original del otro dispositivo. ¿Continuar?',mode==='smart'?'Guardar fusión':'Importar'))return;
+  await saveQueue;
+  if(mode==='smart'&&(seq!==v11Seq||revision!==v12Revision||current!==items))throw Error('La biblioteca cambió durante la revisión. Vuelve a importar para actualizar la vista previa.');
+  busy=v17Dialog('<h2 id="v17Title">Guardando biblioteca…</h2><p role="status">Espera a que se confirme el guardado.</p>');busy.setAttribute('aria-busy','true');
+  v11Download();
+  const nextItems=mode==='smart'?preview.items:mode==='merge'?[...items,...v12Plan(incoming).fresh]:incoming,nextExtras=mode==='replace'?v11Clean(d.extrasV11):v11;
+  await dbWrite(nextItems,structuredClone(nextExtras));items=nextItems;v11=nextExtras;
+  if(mode==='replace'&&d.challenge&&typeof d.challenge==='object'){challengeSettings={...challengeSettings,...d.challenge};saveChallengeSettings()}
+  v11Status('✓ Guardado confirmado');render();
+  toast(mode==='smart'?'♡ Fusión completada: '+preview.updated+' actualizadas, '+preview.added+' nuevas'+(preview.skipped?', '+preview.skipped+' omitidas':''):'Importación completada');
+ }catch(err){toast('No se pudo importar: '+err.message)}
+ finally{busy?.remove();e.target.value='';v17Importing=false}
+};
 $('settingsPanel').insertAdjacentHTML('beforeend','<section class="v11-panel"><h3>Almacenamiento y duplicados</h3><p id="v12Storage">Consulta el espacio disponible.</p><button class="btn light" id="v12Estimate">Consultar espacio</button> <button class="btn light" id="v12Persist">Solicitar almacenamiento persistente</button> <button class="btn light" id="v12Duplicates">Buscar duplicados</button><p id="v12DuplicateResult"></p></section>');
 $('v12Estimate').onclick=async()=>{try{let x=await navigator.storage.estimate(),p=await navigator.storage.persisted();$('v12Storage').textContent=`Uso del origen: ${(x.usage/1048576).toFixed(2)} MB de ${(x.quota/1048576).toFixed(2)} MB estimados. Persistente: ${p?'sí':'no'}.`}catch{$('v12Storage').textContent='Estimación no disponible en este navegador.'}};
 $('v12Persist').onclick=async()=>{try{toast(await navigator.storage.persist()?'Almacenamiento persistente concedido':'El navegador no concedió persistencia');$('v12Estimate').click()}catch{toast('Función no disponible')}};
@@ -993,6 +1376,246 @@ function w15Recap(year,d,u,best){
 
 function w13Export(year,slide,index){const c=document.createElement('canvas'),ctx=c.getContext('2d'),[emoji,title,value,sub]=slide;c.width=1080;function lines(text,font){ctx.font=font;let out=[];for(const para of String(text).split('\n')){let line='';for(const word of para.split(/\s+/)){if(line&&ctx.measureText(line+' '+word).width>880){out.push(line);line=''}if(ctx.measureText(word).width>880){for(const ch of word){if(ctx.measureText(line+ch).width>880){out.push(line);line=''}line+=ch}}else line+=(line?' ':'')+word}out.push(line)}return out}const a=lines(title,'bold 56px Georgia'),b=lines(value,'bold 64px Georgia'),z=lines(sub,'36px Georgia');c.height=Math.max(1350,460+a.length*72+b.length*82+z.length*50);ctx.fillStyle='#f4e9f7';ctx.fillRect(0,0,c.width,c.height);ctx.fillStyle='#765995';ctx.textAlign='center';let y=100;function draw(ls,font,step){ctx.font=font;for(const l of ls){ctx.fillText(l,540,y);y+=step}}draw(['MI BIBLIOTECA · '+year],'32px Georgia',130);draw([emoji],'90px sans-serif',130);draw(a,'bold 56px Georgia',72);y+=40;draw(b,'bold 64px Georgia',82);y+=40;draw(z,'36px Georgia',50);const link=document.createElement('a');link.download=`mi-biblioteca-wrapped-${year}-${index+1}.png`;link.href=c.toDataURL('image/png');link.click()}
 const w13Special=specialRender;specialRender=function(){w13Special.apply(this,arguments);if(analyticsTab==='wrapped'){$('analytics').insertAdjacentHTML('afterbegin','<section class="v11-panel w13-banner"><h2>✦ Wrapped Experience ✦</h2><p>Tu año contado en tarjetas. Explora tus datos reales, sin modificar tu biblioteca.</p><button class="btn" id="w13Launch">Ver mi Wrapped ♡</button></section>');$('w13Launch').onclick=()=>w13Open(specialYear);w16Panel()}};
+
+/* ===== v14.19 · Mi año, día a día (visualización derivada, sin almacenamiento nuevo) ===== */
+const v19Months=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+const v19FullMonths=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const v19ScopeNames={read:'Lecturas',video:'Series, anime y películas',all:'Todas las historias'};
+const v19MaxLanes=3;
+const v19ISO=(y,m,d)=>String(y).padStart(4,'0')+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+function v19Date(s){if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(s))return '';const d=new Date(s+'T00:00:00Z');return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===s?s:''}
+function v19InScope(s,scope){return scope==='all'||(scope==='read'?pageCategory(s):['Serie','Anime','Película'].includes(s.category))}
+function v19Color(s){
+ // Identidad estable: no se reasigna al cambiar de mes, año o filtro.
+ let h=2166136261;for(const c of String(s.id||s.name+'|'+s.category)){h^=c.codePointAt(0);h=Math.imul(h,16777619)}h^=h>>>16;h=Math.imul(h,0x7feb352d);h^=h>>>15;h=Math.imul(h,0x846ca68b);h^=h>>>16;h>>>=0;
+ const hue=h%360,sat=(40+((h>>>9)%26))/100,light=(46+((h>>>17)%30))/100;
+ const ch=n=>{const k=(n+hue/30)%12,a=sat*Math.min(light,1-light);return Math.round(255*(light-a*Math.max(-1,Math.min(k-3,9-k,1))))};
+ const rgb=[ch(0),ch(8),ch(4)],linear=x=>{x/=255;return x<=.04045?x/12.92:Math.pow((x+.055)/1.055,2.4)},lum=.2126*linear(rgb[0])+.7152*linear(rgb[1])+.0722*linear(rgb[2]);
+ const color='#'+rgb.map(x=>x.toString(16).padStart(2,'0')).join('');
+ return {color,ink:(lum+.05)/.05>=1.05/(lum+.05)?'#09090b':'#ffffff'};
+}
+function v19Build(year,scope='read',mode='days',stories=items){
+ year=Math.max(1900,Math.min(2200,Math.trunc(Number(year)||new Date().getFullYear())));
+ const prefix=String(year)+'-',rows=Array.from({length:12},(_,m)=>({m,length:new Date(Date.UTC(year,m+1,0)).getUTCDate(),cells:[],finished:[],lanes:1,runs:[],overflow:[]}));
+ rows.forEach(r=>r.cells=Array.from({length:r.length},()=>new Map()));
+ const used=new Map(),recordDays=new Set(),coloredDays=new Set(),finishedIds=new Set();
+ function touch(s,date,kind,n=0){
+  date=v19Date(date);if(!date||!date.startsWith(prefix))return;
+  const m=Number(date.slice(5,7))-1,d=Number(date.slice(8,10))-1,id=String(s.id);
+  if(!used.has(id))used.set(id,{story:s,...v19Color(s)});
+  let cell=rows[m].cells[d].get(id);
+  if(!cell){cell={...used.get(id),chapters:0,sessions:0,minutes:0,events:new Set(),period:false};rows[m].cells[d].set(id,cell)}
+  if(kind==='period')cell.period=true;
+  else{
+   recordDays.add(date);
+   if(kind==='chapters')cell.chapters+=n;
+   else if(kind==='session'){cell.sessions++;cell.minutes+=n}
+   else if(kind)cell.events.add(kind);
+  }
+  coloredDays.add(date);
+ }
+ function range(s,start,end){
+  start=v19Date(start);end=v19Date(end);if(!start||!end||start>end||mode!=='period'||end<prefix+'01-01'||start>prefix+'12-31')return;
+  let a=Date.parse((start<prefix+'01-01'?prefix+'01-01':start)+'T00:00:00Z'),last=Date.parse((end>prefix+'12-31'?prefix+'12-31':end)+'T00:00:00Z');
+  for(;a<=last;a+=86400000)touch(s,new Date(a).toISOString().slice(0,10),'period');
+ }
+ for(const s of stories){
+  if(!s?.id||!v19InScope(s,scope))continue;
+  const start=v19Date(s.startDate),finish=complete(s)?v19Date(finishDate(s)):'';
+  if(start)touch(s,start,'Inicio');
+  if(finish){
+   touch(s,finish,'Terminada');
+   if(finish.startsWith(prefix)&&!finishedIds.has(String(s.id))){finishedIds.add(String(s.id));rows[Number(finish.slice(5,7))-1].finished.push(s)}
+  }
+  const marked=new Set(read(s));
+  for(const [n,date] of Object.entries(s.chapterDates||{}))if(marked.has(Number(n)))touch(s,date,'chapters',1);
+  for(const x of v12Sessions(s))if(Number.isFinite(Number(x.minutes))&&Number(x.minutes)>0)touch(s,x.date,'session',Number(x.minutes));
+  for(const x of v12Cycles(s)){
+   touch(s,x.start,'Inicio de relectura / revisionado');
+   touch(s,x.end,'Relectura / revisionado terminado');
+   range(s,x.start,x.end);
+  }
+  range(s,start,finish||v19Date(s.endDate));
+  // Una fecha de fin explícita también es un registro, aunque el estado no sea Terminado.
+  if(!finish&&v19Date(s.endDate))touch(s,s.endDate,'Fin registrado');
+ }
+ // Mantener las franjas de una misma historia juntas siempre que haya espacio.
+ // Cuando hay más de 3 historias en un día, el indicador +N conserva el acceso a TODAS ellas.
+ for(const r of rows){
+  const prev=Array(v19MaxLanes).fill(null),parts=Array.from({length:v19MaxLanes},()=>[]);
+  for(let d=0;d<r.length;d++){
+   const active=r.cells[d];
+   for(let i=0;i<prev.length;i++)if(prev[i]&&!active.has(prev[i]))prev[i]=null;
+   const shown=new Set(prev.filter(Boolean));
+   const ids=[...active.keys()].filter(id=>!shown.has(id)).sort((a,b)=>{
+    // Priorizar la continuidad visible de las historias, con desempate estable.
+    const len=id=>{let e=d;while(e+1<r.length&&r.cells[e+1].has(id))e++;return e-d};
+    return len(b)-len(a)||String(active.get(a).story.name).localeCompare(String(active.get(b).story.name),'es')||a.localeCompare(b);
+   });
+   for(const id of ids){const i=prev.indexOf(null);if(i<0)break;prev[i]=id;shown.add(id)}
+   r.overflow[d]=active.size-shown.size;
+   for(let i=0;i<prev.length;i++){
+    const id=prev[i];if(!id)continue;r.lanes=Math.max(r.lanes,i+1);
+    const runs=parts[i],last=runs.at(-1);
+    if(last&&last.id===id&&last.end===d-1)last.end=d;
+    else runs.push({id,start:d,end:d,lane:i,...used.get(id)});
+   }
+  }
+  r.runs=parts.flat();
+ }
+ return {year,scope,mode,rows,used,recordDays:recordDays.size,coloredDays:coloredDays.size,finished:finishedIds.size};
+}
+function v19Theme(style='theme'){
+ if(style==='night')return {bg:'#242127',panel:'#302c33',text:'#f5eee6',muted:'#c6bbc7',accent:'#ecc1b1',line:'#4b444e',track:'#39343d'};
+ const css=getComputedStyle(document.documentElement),get=(k,f)=>css.getPropertyValue(k).trim()||f;
+ return {bg:get('--surface','#fffaf7'),panel:get('--surface-2','#f4edf5'),text:get('--dark','#53415e'),muted:get('--muted','#625568'),accent:get('--violet','#8a64a5'),line:get('--line','#eadfea'),track:get('--surface-2','#f5f0f6')};
+}
+function v19Rounded(ctx,x,y,w,h,r,fill,stroke){
+ if(w<=0||h<=0)return;ctx.beginPath();ctx.roundRect(x,y,w,h,Math.max(0,Math.min(r,w/2,h/2)));if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.stroke()}
+}
+function v19Ellipsis(ctx,t,width){
+ t=String(t);if(ctx.measureText(t).width<=width)return t;
+ const chars=Array.from(t);let lo=0,hi=chars.length;
+ while(lo<hi){const mid=Math.ceil((lo+hi)/2);if(ctx.measureText(chars.slice(0,mid).join('')+'…').width<=width)lo=mid;else hi=mid-1}
+ return lo?chars.slice(0,lo).join('')+'…':'';
+}
+function v19TitleLines(ctx,t,width,maxLines){
+ if(width<25)return [];
+ if(maxLines===1)return [v19Ellipsis(ctx,t,width)].filter(Boolean);
+ const words=String(t).trim().split(/\s+/),lines=[];let line='';
+ for(let i=0;i<words.length;i++){
+  const w=words[i],next=line?line+' '+w:w;
+  if(ctx.measureText(next).width<=width){line=next;continue}
+  if(line){lines.push(line);line='';if(lines.length===maxLines-1){const rest=words.slice(i).join(' ');lines.push(v19Ellipsis(ctx,rest,width));return lines}}
+  if(ctx.measureText(w).width>width){lines.push(v19Ellipsis(ctx,words.slice(i).join(' '),width));return lines}
+  line=w;
+ }
+ if(line&&lines.length<maxLines)lines.push(line);return lines;
+}
+function v19Layout(data){
+ const x=125,w=822,step=w/31,rows=[];let y=242;
+ for(const row of data.rows){
+  const laneH=row.lanes===1?55:row.lanes===2?35:28,strip=row.overflow.some(n=>n>0)?23:0,trackH=row.lanes*laneH+(row.lanes-1)*3+strip;
+  const h=Math.max(68,trackH+5);
+  rows.push({...row,y,height:h,laneH,strip,trackH});y+=h+10;
+ }
+ return {width:1080,height:Math.max(1350,y+160),x,w,step,rows,footerY:y};
+}
+function v19Paint(canvas,data,palette){
+ const layout=v19Layout(data),{width:W,height:H,x,w,step}=layout,ctx=canvas.getContext('2d');
+ canvas.width=W;canvas.height=H;ctx.fillStyle=palette.bg;ctx.fillRect(0,0,W,H);
+ ctx.textBaseline='middle';ctx.textAlign='left';
+ ctx.fillStyle=palette.accent;ctx.font='bold 23px sans-serif';ctx.fillText('MI BIBLIOTECA ♡',50,48);
+ ctx.textAlign='right';ctx.fillText(String(data.year),1030,48);ctx.textAlign='left';
+ ctx.fillStyle=palette.text;ctx.font='bold 62px Georgia, serif';ctx.fillText('Mi año, día a día',50,110);
+ ctx.font='25px sans-serif';ctx.fillStyle=palette.muted;ctx.fillText(v19ScopeNames[data.scope]+' · Cada color, una historia',52,158);
+ ctx.font='21px sans-serif';ctx.fillText(data.mode==='period'?'Periodos inicio-fin registrados, no actividad diaria comprobada.':'Capítulos, sesiones y fechas de inicio o fin registradas.',52,190);
+ ctx.font='bold 18px sans-serif';ctx.textAlign='center';ctx.fillStyle=palette.muted;
+ for(const d of [1,5,10,15,20,25,31])ctx.fillText(String(d),x+(d-.5)*step,225);
+ ctx.fillText('FIN',1005,225);
+ for(const r of layout.rows){
+  const cy=r.y+r.trackH/2;ctx.textAlign='left';ctx.fillStyle=palette.text;ctx.font='bold 25px Georgia, serif';ctx.fillText(v19Months[r.m],52,cy);
+  v19Rounded(ctx,x,r.y,r.length*step,r.trackH,7,palette.track);
+  // Los días inexistentes no ocupan celdas de actividad (febrero, meses de 30 días).
+  ctx.strokeStyle=palette.line;ctx.lineWidth=1;
+  for(let d=1;d<r.length;d++){ctx.beginPath();ctx.moveTo(x+d*step,r.y+3);ctx.lineTo(x+d*step,r.y+r.trackH-3);ctx.stroke()}
+  for(let lane=1;lane<r.lanes;lane++){ctx.beginPath();ctx.moveTo(x+1,r.y+lane*(r.laneH+3)-1.5);ctx.lineTo(x+r.length*step-1,r.y+lane*(r.laneH+3)-1.5);ctx.stroke()}
+  for(const run of r.runs){
+   const rx=x+run.start*step+1.5,ry=r.y+run.lane*(r.laneH+3)+1.5,rw=(run.end-run.start+1)*step-3,rh=r.laneH-3;
+   v19Rounded(ctx,rx,ry,rw,rh,Math.min(6,rh/4),run.color);
+   if(rw>=72){
+    const fs=r.laneH>=50?22:r.laneH>=35?17:15,max=r.laneH>=50?2:1;
+    ctx.font='bold '+fs+'px Georgia, serif';const lines=v19TitleLines(ctx,run.story.name,rw-12,max);
+    ctx.save();ctx.beginPath();ctx.rect(rx+3,ry+2,rw-6,rh-4);ctx.clip();
+    ctx.fillStyle=run.ink;ctx.textAlign='center';lines.forEach((t,i)=>ctx.fillText(t,rx+rw/2,ry+rh/2+(i-(lines.length-1)/2)*(fs+2)));ctx.restore();
+   }
+  }
+  if(r.strip){
+   const sy=r.y+r.trackH-r.strip;
+   for(let d=0;d<r.length;d++)if(r.overflow[d]>0){v19Rounded(ctx,x+d*step+1,sy+2,step-2,r.strip-4,4,palette.accent);ctx.fillStyle=palette.bg;ctx.font='bold '+(r.overflow[d]>9?11:15)+'px sans-serif';ctx.textAlign='center';ctx.fillText('+'+r.overflow[d],x+(d+.5)*step,sy+r.strip/2)}
+  }
+  ctx.fillStyle=r.finished.length?palette.accent:palette.muted;ctx.font='bold 32px Georgia, serif';ctx.textAlign='center';ctx.fillText(String(r.finished.length),1005,cy);
+ }
+ const fy=layout.footerY+14;ctx.strokeStyle=palette.line;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(50,fy);ctx.lineTo(1030,fy);ctx.stroke();
+ const statY=fy+42,stats=[[data.used.size,'HISTORIAS'],[data.recordDays,'DÍAS REGISTRADOS'],[data.finished,'TERMINADAS']];
+ stats.forEach(([value,label],i)=>{const sx=[200,540,880][i];ctx.textAlign='center';ctx.fillStyle=palette.accent;ctx.font='bold 35px Georgia, serif';ctx.fillText(String(value),sx,statY);ctx.fillStyle=palette.muted;ctx.font='bold 15px sans-serif';ctx.fillText(label,sx,statY+37)});
+ ctx.textAlign='center';ctx.fillStyle=palette.muted;ctx.font='19px sans-serif';
+ const hasMore=data.rows.some(r=>r.overflow.some(n=>n>0));
+ ctx.fillText(!data.used.size?'Cada historia empieza con una primera página ♡':hasMore?'FIN = historias terminadas ese mes · +N = historias adicionales':data.mode==='period'?'FIN = historias terminadas ese mes · Los periodos pueden incluir días sin actividad.':'FIN = historias terminadas ese mes · Espacios vacíos = sin registro.',540,H-25);
+ return layout;
+}
+function v19Hit(layout,px,py){
+ const r=layout.rows.find(row=>py>=row.y&&py<row.y+row.height);if(!r)return null;
+ const d=Math.floor((px-layout.x)/layout.step);
+ return {month:r.m,day:d>=0&&d<r.length?d+1:null};
+}
+let v19Scope='read',v19Mode='days',v19Style='theme',v19Zoom=false,v19Selected={year:null,month:null,day:null},v19Refresh=null;
+function v19Panel(){
+ const year=Math.max(1900,Math.min(2200,Math.trunc(Number(specialYear)||new Date().getFullYear()))),panel=document.createElement('section');panel.className='v11-panel v19-panel';panel.id='yearDayByDay';
+ panel.innerHTML='<div class="v19-intro"><div><h3>♡ Mi año, día a día</h3><p class="muted">Tu calendario anual de historias, en colores.</p></div><button type="button" class="btn" data-v19-export>↓ Guardar imagen PNG</button></div><div class="v19-toolbar"><div class="v19-group" role="group" aria-label="Tipo de historias"><span>Historias</span><div class="v19-pills" data-v19-scope></div></div><div class="v19-group" role="group" aria-label="Datos del gráfico"><span>Mostrar</span><div class="v19-pills" data-v19-mode></div></div><div class="v19-group" role="group" aria-label="Estilo de imagen"><span>Estilo</span><div class="v19-pills" data-v19-style></div></div></div><p class="v19-explanation muted" aria-live="polite"></p><div class="v19-chart-actions"><span class="small">Toca un día o el nombre de un mes para consultar sus historias.</span><button type="button" class="btn light" data-v19-zoom aria-pressed="false">Ampliar gráfico</button></div><div class="v19-scroll" tabindex="0" aria-label="Gráfico anual desplazable"><canvas id="v19Canvas" width="1080" height="1350" role="img" aria-label="Mapa anual de historias por mes y día"></canvas></div><div class="v19-inspect"><h4>Explorar el calendario</h4><div class="v19-months" role="group" aria-label="Seleccionar mes"></div><div class="v19-detail-controls"><label>Consultar un día <input type="date" data-v19-date min="'+year+'-01-01" max="'+year+'-12-31" aria-label="Consultar un día de '+year+'"></label><button type="button" class="btn light" data-v19-month>Ver todo el mes</button></div><div class="v19-detail" aria-live="polite"></div></div>';
+ // Sección independiente dentro de Mi año, después del resumen ya existente.
+ $('saveWrappedImage').insertAdjacentElement('afterend',panel);
+ const canvas=panel.querySelector('canvas'),detailBox=panel.querySelector('.v19-detail'),monthbar=panel.querySelector('.v19-months'),date=panel.querySelector('[data-v19-date]'),scroll=panel.querySelector('.v19-scroll'),zoom=panel.querySelector('[data-v19-zoom]'),exportBtn=panel.querySelector('[data-v19-export]');
+ let data,layout;
+ if(v19Selected.year!==year){v19Selected={year,month:year===new Date().getFullYear()?new Date().getMonth():0,day:null}}
+ function renderDetail(){
+  const r=data.rows[v19Selected.month],day=v19Selected.day;date.value=day?v19ISO(year,r.m,day):'';
+  for(const b of monthbar.querySelectorAll('button'))b.setAttribute('aria-pressed',String(Number(b.dataset.month)===r.m));
+  const title=day?day+' de '+v19FullMonths[r.m].toLowerCase()+' de '+year:v19FullMonths[r.m]+' de '+year;
+  const entries=new Map();
+  const collect=cell=>{const id=String(cell.story.id);let e=entries.get(id);if(!e){e={...cell,days:0,recorded:0,chapters:0,sessions:0,minutes:0,events:new Set(),period:false};entries.set(id,e)}e.days++;e.chapters+=cell.chapters;e.sessions+=cell.sessions;e.minutes+=cell.minutes;for(const x of cell.events)e.events.add(x);if(cell.chapters||cell.sessions||cell.events.size)e.recorded++;e.period||=cell.period};
+  if(day)for(const c of r.cells[day-1].values())collect(c);else for(const cells of r.cells)for(const c of cells.values())collect(c);
+  const finishedSet=new Set(r.finished.map(s=>String(s.id)));
+  const narration=day?(entries.size+' '+(entries.size===1?'historia':'historias')+' en esta fecha'):(entries.size+' '+(entries.size===1?'historia':'historias')+' · '+r.finished.length+' terminadas este mes');
+  detailBox.innerHTML='<div class="v19-detail-head"><strong>'+esc(title)+'</strong><span>'+esc(narration)+'</span></div>';
+  if(!entries.size){const p=document.createElement('p');p.className='muted';p.textContent='Aún no hay historias registradas aquí. Cada página cuenta ♡';detailBox.append(p);return}
+  const list=document.createElement('div');list.className='v19-legend';
+  const names=[...entries.values()].sort((a,b)=>String(a.story.name).localeCompare(String(b.story.name),'es'));
+  for(const e of names){
+   const b=document.createElement('button');b.type='button';b.className='v19-legend-item';b.setAttribute('aria-label','Abrir '+e.story.name);
+   const swatch=document.createElement('span');swatch.className='v19-swatch';swatch.style.backgroundColor=e.color;
+   const body=document.createElement('span');body.className='v19-legend-text';
+   const name=document.createElement('strong');name.textContent=e.story.name;
+   const meta=document.createElement('small'),parts=[e.story.category];
+   if(!day)parts.push(e.recorded+' '+(e.recorded===1?'día registrado':'días registrados'));
+   if(e.chapters)parts.push(e.chapters+' '+(isMovie(e.story)?'vista(s)':'cap. / ep.'));
+   if(e.minutes)parts.push(Math.round(e.minutes*10)/10+' min');
+   if(day&&e.events.size)parts.push(...[...e.events].filter(x=>x!=='Terminada'));
+   if(e.period&&e.days>e.recorded)parts.push(day?'Periodo sin actividad fechada':(e.days-e.recorded)+' días de periodo sin actividad');
+   if((day&&e.events.has('Terminada'))||(!day&&finishedSet.has(String(e.story.id))))parts.push('✓ Terminada');
+   meta.textContent=parts.join(' · ');body.append(name,meta);const arrow=document.createElement('span');arrow.textContent='›';arrow.className='v19-arrow';arrow.setAttribute('aria-hidden','true');b.append(swatch,body,arrow);
+   b.onclick=()=>{navIds=names.map(n=>n.story.id);detail(e.story.id)};list.append(b);
+  }detailBox.append(list);
+ }
+ function selectMonth(m,d=null){v19Selected={year,month:m,day:d};renderDetail()}
+ function repaint(){if(!panel.isConnected||!data)return;layout=v19Paint(canvas,data,v19Theme(v19Style));canvas.setAttribute('aria-label','Mi año día a día, '+year+'. '+data.used.size+' historias registradas, '+data.finished+' terminadas. Consulta los detalles debajo.')}
+ const refresh=()=>{
+  data=v19Build(year,v19Scope,v19Mode);
+  panel.querySelector('.v19-explanation').textContent=v19Mode==='days'?'Cada bloque corresponde a días con registros reales de capítulos, sesiones, inicio o fin. No se rellenan días sin datos. FIN indica las historias terminadas ese mes.':'Se colorean los periodos con inicio y fin registrados, incluso si no hubo actividad fechada todos esos días. FIN indica las historias terminadas ese mes.';
+  if(data.rows.some(r=>r.overflow.some(n=>n>0)))panel.querySelector('.v19-explanation').textContent+=' +N señala historias adicionales de un mismo día; todas aparecen al consultar la fecha.';
+  repaint();renderDetail();
+ };
+ function pills(attr,options,get,set,rebuild){
+  const bar=panel.querySelector('['+attr+']'),controls=[];
+  for(const [v,label] of options){const b=document.createElement('button');b.type='button';b.className='v19-pill';b.textContent=label;controls.push([b,v]);b.onclick=()=>{set(v);sync();rebuild()};bar.append(b)}
+  function sync(){for(const [b,v] of controls)b.setAttribute('aria-pressed',String(get()===v))}sync();
+ }
+ pills('data-v19-scope',[['read','Lecturas'],['video','TV y cine'],['all','Todo']],()=>v19Scope,v=>v19Scope=v,refresh);
+ pills('data-v19-mode',[['days','Días registrados'],['period','Periodo inicio-fin']],()=>v19Mode,v=>v19Mode=v,refresh);
+ pills('data-v19-style',[['theme','Mi tema'],['night','Noche']],()=>v19Style,v=>v19Style=v,repaint);
+ for(let m=0;m<12;m++){const b=document.createElement('button');b.type='button';b.className='v19-pill';b.textContent=v19Months[m];b.dataset.month=m;b.setAttribute('aria-label',v19FullMonths[m]);b.onclick=()=>selectMonth(m);monthbar.append(b)}
+ date.onchange=()=>{const d=v19Date(date.value);if(d&&d.startsWith(String(year)+'-'))selectMonth(Number(d.slice(5,7))-1,Number(d.slice(8,10)));else date.value=v19Selected.day?v19ISO(year,v19Selected.month,v19Selected.day):''};
+ panel.querySelector('[data-v19-month]').onclick=()=>selectMonth(v19Selected.month);
+ canvas.addEventListener('click',ev=>{if(!layout)return;const r=canvas.getBoundingClientRect(),hit=v19Hit(layout,(ev.clientX-r.left)*canvas.width/r.width,(ev.clientY-r.top)*canvas.height/r.height);if(hit){selectMonth(hit.month,hit.day);panel.querySelector('.v19-inspect')?.scrollIntoView({block:'nearest',behavior:typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}});
+ function syncZoom(){scroll.classList.toggle('v19-zoom',v19Zoom);zoom.setAttribute('aria-pressed',String(v19Zoom));zoom.textContent=v19Zoom?'Ajustar a pantalla':'Ampliar gráfico';if(!v19Zoom)scroll.scrollLeft=0}
+ zoom.onclick=()=>{v19Zoom=!v19Zoom;syncZoom()};syncZoom();
+ exportBtn.onclick=()=>{try{repaint();const a=document.createElement('a');a.download='mi-biblioteca-dia-a-dia-'+year+'-'+v19Scope+'.png';a.href=canvas.toDataURL('image/png');a.click()}catch(e){toast('No se pudo guardar la imagen: '+e.message)}};
+ v19Refresh=repaint;refresh();
+}
+const v19Special=specialRender;
+specialRender=function(){v19Special.apply(this,arguments);if(analyticsTab==='wrapped')v19Panel()};
+$('theme').addEventListener('change',()=>{if($('yearDayByDay'))v19Refresh?.()});
+
 
 /* v14 — My Story Universe */
 function u14Clean(x){x=x&&typeof x==='object'?x:{};return {profile:x.profile&&typeof x.profile==='object'?x.profile:{},collections:Array.isArray(x.collections)?x.collections.filter(c=>c&&typeof c.name==='string'&&Array.isArray(c.ids)):[],letters:Array.isArray(x.letters)?x.letters.filter(c=>c&&typeof c.text==='string'&&validDate(c.unlock)):[]}}
